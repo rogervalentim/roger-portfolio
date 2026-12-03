@@ -53,7 +53,7 @@ export const projects: ProjectCardProps[] = [
     id: "cineverse",
     title: { pt: "CineVerse", en: "CineVerse" },
     kicker: { pt: "Descoberta de filmes e séries", en: "Movie & TV discovery" },
-    image: "/projects/cineverse-1.png",
+    image: "/projects/cineverse-new.png",
     link: "https://movies-next-seven.vercel.app/",
     description: {
       pt: "Catálogo de filmes e séries com busca, destaques e páginas de detalhe, alimentado pela API do TMDB.",
