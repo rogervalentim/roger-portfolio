@@ -14,17 +14,11 @@ function Page({ locale }: { locale: Locale }) {
     <div className="relative">
       <Header locale={locale} />
       <main id="conteudo" tabIndex={-1} className="pt-14">
-        <div className="relative isolate">
-          <div
-            aria-hidden="true"
-            className="dot-grid pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px]"
-          />
-          <Hero locale={locale} />
-        </div>
+        <Hero locale={locale} />
         <About locale={locale} />
         <Projects locale={locale} />
         <Experience locale={locale} />
-          <Certificates locale={locale} />
+        <Certificates locale={locale} />
         <Cta locale={locale} />
       </main>
       <Footer locale={locale} />

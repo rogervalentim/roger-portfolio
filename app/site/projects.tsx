@@ -3,8 +3,8 @@
 import { useMemo, useState } from "react";
 import { projects } from "../data/projects";
 import { ProjectCard } from "../components/project-card";
-import { SectionHeading } from "../components/badge";
-import { Reveal } from "../components/reveal";
+import { SectionHeading, SectionShell } from "../components/badge";
+import { FilterTabs } from "../components/filter-tabs";
 import type { Locale } from "../i18n";
 import { getTranslations } from "../i18n";
 
@@ -27,56 +27,53 @@ export function Projects({ locale = "pt" }: { locale?: Locale }) {
     [filter, filters],
   );
 
+  // O primeiro projeto do filtro ganha a faixa de destaque em largura total.
+  const [featured, ...rest] = filteredProjects;
+
   return (
-    <section
-      id="projetos"
-      aria-labelledby="projects-title"
-      className="border-b border-line py-16 md:py-24"
-    >
-      <div className="container">
-        <SectionHeading id="projects-title" index="02">
-          {t.projectsTitle}
-        </SectionHeading>
-
-        <div className="mt-6 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-          <p className="max-w-[60ch] text-[15px] leading-relaxed text-muted">
-            {t.projectsDescription}
-          </p>
-          <div
-            className="flex flex-wrap gap-1.5"
-            role="group"
-            aria-label={t.filtersLabel}
-          >
-            {filters.map((item) => (
-              <button
-                key={item}
-                type="button"
-                aria-pressed={filter === item}
-                onClick={() => setFilter(item)}
-                className={`min-h-9 cursor-pointer rounded border px-2.5 font-mono text-[11px] uppercase tracking-wider transition-colors ${
-                  filter === item
-                    ? "border-line-strong bg-[#18181b] text-fg"
-                    : "border-line text-muted hover:border-line-strong hover:text-fg"
-                }`}
-              >
-                {item}
-              </button>
-            ))}
-          </div>
+    <SectionShell id="projetos" index="02" label={t.projectsTitle} titleId="projects-title">
+      <div className="flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between xl:gap-12">
+        <div className="max-w-[44ch]">
+          <SectionHeading id="projects-title" index="02">
+            {t.projectsTitle}
+          </SectionHeading>
+          <p className="mt-4 text-[15px] leading-relaxed text-muted">{t.projectsDescription}</p>
         </div>
-
-        <div className="mt-10 grid grid-cols-1 items-stretch gap-5 md:gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {filteredProjects.map((project, index) => (
-            <Reveal
-              key={project.id}
-              delay={Math.min(index * 75, 300)}
-              className="flex min-w-0 flex-col"
-            >
-              <ProjectCard project={project} locale={locale} />
-            </Reveal>
-          ))}
-        </div>
+        <FilterTabs
+          label={t.filtersLabel}
+          items={filters.map((item) => ({ value: item as string, label: item }))}
+          value={filter}
+          onChange={setFilter}
+          className="shrink-0 self-start xl:self-auto"
+        />
       </div>
-    </section>
+
+      <div key={filter} className="animate-swap-in mt-10 flex flex-col gap-4">
+        {featured ? (
+          <ProjectCard
+            key={featured.id}
+            project={featured}
+            locale={locale}
+            featured
+            position={1}
+            total={filteredProjects.length}
+          />
+        ) : null}
+        {rest.length ? (
+          <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {rest.map((project, index) => (
+              <li key={project.id} className="flex min-w-0">
+                <ProjectCard
+                  project={project}
+                  locale={locale}
+                  position={index + 2}
+                  total={filteredProjects.length}
+                />
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+    </SectionShell>
   );
 }

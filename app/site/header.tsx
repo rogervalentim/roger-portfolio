@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { BrandLogo } from "../components/brand-logo";
 import type { Locale } from "../i18n";
 import { getTranslations } from "../i18n";
 
@@ -46,32 +47,29 @@ export const Header = ({ locale = "pt" }: { locale?: Locale }) => {
   }, []);
 
   const navClass = (id: string, mobile = false) =>
-    `inline-flex items-center transition-colors duration-200 ${
-      mobile ? "w-full rounded px-3 py-2.5 text-sm" : "rounded px-2.5 py-1.5 text-[13px]"
+    `inline-flex items-center rounded-md transition-colors ${
+      mobile ? "min-h-11 w-full px-3 text-sm" : "h-8 px-2.5 text-[13px]"
     } ${
       activeSection === id
-        ? "bg-[#18181b] text-fg"
-        : "text-muted hover:text-fg hover:bg-[#18181b]/70"
+        ? "bg-surface-2 text-fg"
+        : "text-muted hover:bg-surface-2/70 hover:text-fg"
     }`;
 
   const langClass = (target: Locale) =>
-    `rounded px-2 py-1 font-mono text-[11px] uppercase tracking-wider transition-colors ${
-      locale === target ? "bg-[#18181b] text-fg" : "text-muted hover:text-fg"
+    `inline-flex min-h-11 min-w-11 items-center justify-center rounded px-2 font-mono md:min-h-8 md:min-w-0 text-[11px] uppercase tracking-wider transition-colors ${
+      locale === target ? "bg-surface-2 text-fg" : "text-muted hover:text-fg"
     }`;
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40 border-b border-line bg-ink/80 backdrop-blur-md">
-      <div className="container flex h-14 items-center justify-between gap-4">
-        <a
-          href="#inicio"
-          className="inline-flex items-center gap-2 text-sm font-medium text-fg"
-          aria-label={locale === "en" ? "Back to top" : "Voltar ao início"}
+    <header className="fixed inset-x-0 top-0 z-40 border-b border-line bg-ink/85 backdrop-blur-md">
+      <div className="frame flex h-14 items-center justify-between gap-4 px-5 sm:px-6">
+        <Link
+          href={`/${locale}`}
+          className="group -ml-1.5 inline-flex min-h-11 min-w-11 items-center rounded-lg px-1.5"
+          aria-label={locale === "en" ? "Roger Valentim — Home" : "Roger Valentim — Início"}
         >
-          <span aria-hidden="true" className="font-mono text-xs text-accent">
-            RV
-          </span>
-          <span className="hidden sm:inline">Roger Valentim</span>
-        </a>
+          <BrandLogo />
+        </Link>
 
         <nav aria-label={locale === "pt" ? "Navegação principal" : "Main navigation"} className="hidden md:block">
           <ul className="flex items-center gap-0.5">
@@ -93,7 +91,7 @@ export const Header = ({ locale = "pt" }: { locale?: Locale }) => {
           <div
             role="group"
             aria-label={t.languageLabel}
-            className="flex items-center gap-0.5 rounded border border-line p-0.5"
+            className="flex items-center gap-0.5 rounded-md border border-line p-0.5"
           >
             <Link href="/pt" className={langClass("pt")} lang="pt-BR" aria-current={locale === "pt" ? "page" : undefined}>
               PT
@@ -117,7 +115,7 @@ export const Header = ({ locale = "pt" }: { locale?: Locale }) => {
                   ? "Abrir menu"
                   : "Open menu"
             }
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded border border-line text-muted transition-colors hover:text-fg md:hidden"
+            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-md border border-line text-muted transition-colors hover:text-fg md:hidden"
           >
             <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
               {menuOpen ? (
@@ -138,9 +136,9 @@ export const Header = ({ locale = "pt" }: { locale?: Locale }) => {
         <nav
           id="mobile-navigation"
           aria-label={locale === "pt" ? "Navegação mobile" : "Mobile navigation"}
-          className="border-t border-line bg-ink md:hidden"
+          className="animate-swap-in border-t border-line bg-ink md:hidden"
         >
-          <ul className="container flex flex-col gap-0.5 py-3">
+          <ul className="frame flex flex-col gap-0.5 px-3 py-3">
             {SECTIONS.map((id, index) => (
               <li key={id}>
                 <a

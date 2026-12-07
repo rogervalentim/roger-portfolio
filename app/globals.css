@@ -1,28 +1,39 @@
 @import "tailwindcss";
 
 @theme {
-  /* Paleta editorial: neutro profundo + um único destaque. */
-  --color-ink: #0a0a0b;
-  --color-surface: #121215;
-  --color-line: #222226;
-  --color-line-strong: #3f3f46;
+  /* Superfícies em camadas: canvas → elevada → elevada+ (sem sombras). */
+  --color-ink: #09090b;
+  --color-surface: #0f0f12;
+  --color-surface-2: #141418;
+  --color-surface-3: #1c1c21;
+  /* Hairlines de 1px: repouso, hover, ativo/foco. */
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-line-strong: rgb(255 255 255 / 0.16);
+  --color-line-active: rgb(255 255 255 / 0.24);
   --color-fg: #ededef;
-  --color-muted: #a1a1aa;
   --color-muted-2: #d4d4d8;
+  --color-muted: #a1a1aa;
+  /* Mais discreto que muted, ainda ≥ 4.5:1 sobre o canvas. */
+  --color-faint: #8b8b94;
   --color-accent: #10b981;
 
   --font-sans: var(--geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--geist-mono), ui-monospace, "SFMono-Regular", monospace;
+
+  /* Motion: valores vêm de MOTION_TOKENS (app/lib/motion.ts) via MotionProvider. */
+  --ease-crisp: var(--motion-ease-crisp);
+  --ease-taut: var(--motion-ease-taut);
+  --ease-exit: var(--motion-ease-exit);
+  --default-transition-duration: var(--motion-fast);
+  --default-transition-timing-function: var(--motion-ease-taut);
 }
 
 html {
   scroll-behavior: smooth;
-  /* O rodapé fixo no mobile não deve encobrir elementos ao navegar por teclado. */
-  scroll-padding-bottom: 130px;
 }
 
 :root {
-  --background: #0a0a0b;
+  --background: #09090b;
   --foreground: #ededef;
 }
 
@@ -33,11 +44,44 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-.container {
+/* Moldura editorial: coluna de 1200px delimitada por hairlines verticais contínuas. */
+.frame {
+  position: relative;
   width: 100%;
-  max-width: 1280px;
+  max-width: 1200px;
   margin-inline: auto;
-  padding-inline: clamp(1.5rem, 6vw, 6rem);
+  border-inline: 1px solid var(--color-line);
+}
+
+/*
+ * Cruzetas nas interseções da moldura com os divisores de seção.
+ * Só aparecem quando há margem fora da moldura (1200px + 2x6px de cruzeta);
+ * antes disso vazariam 5px da viewport e criariam scroll horizontal.
+ */
+.tick {
+  display: none;
+  position: absolute;
+  top: -6px;
+  width: 11px;
+  height: 11px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--color-line-active), var(--color-line-active)) center / 1px 100% no-repeat,
+    linear-gradient(var(--color-line-active), var(--color-line-active)) center / 100% 1px no-repeat;
+}
+
+.tick-l {
+  left: -6px;
+}
+
+@media (min-width: 1216px) {
+  .tick {
+    display: block;
+  }
+}
+
+.tick-r {
+  right: -6px;
 }
 
 ::selection {
@@ -45,23 +89,18 @@ body {
   color: var(--foreground);
 }
 
-:where(a, button, summary):focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 3px;
+:where(a, button, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-fg);
+  outline-offset: 2px;
   border-radius: 4px;
 }
 
 section[id],
 main[id] {
-  scroll-margin-top: 96px;
+  scroll-margin-top: 56px;
 }
 
-/* Títulos com tracking apertado: ar editorial imediato. */
-.display {
-  letter-spacing: -0.03em;
-}
-
-/* Metadados técnicos: mono, caixa alta, espaçado. */
+/* Metadados técnicos: mono, caixa alta, espaçado, números tabulares. */
 .meta {
   font-family: var(--font-mono);
   font-size: 0.6875rem;
@@ -69,23 +108,38 @@ main[id] {
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
 }
 
-/* Padrão de pontos sutil com máscara radial (substitui os spotlights). */
-.dot-grid {
-  background-image: radial-gradient(var(--color-line) 1px, transparent 1px);
-  background-size: 24px 24px;
-  background-position: center top;
-  -webkit-mask-image: radial-gradient(ellipse 75% 60% at 50% 0%, #000 25%, transparent 100%);
-  mask-image: radial-gradient(ellipse 75% 60% at 50% 0%, #000 25%, transparent 100%);
+/* Borda reativa: um brilho neutro de 1px segue o cursor só na borda do card. */
+.spotlight {
+  position: relative;
 }
 
-/* Moldura minimalista de janela de navegador para os screenshots. */
-.window-frame {
-  border: 1px solid var(--color-line);
-  border-radius: 10px 10px 0 0;
-  background: var(--color-surface);
-  box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 4%);
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: 1;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    260px circle at var(--x, 50%) var(--y, 0%),
+    rgb(255 255 255 / 0.32),
+    transparent 70%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity var(--motion-fast) var(--motion-ease-taut);
+  pointer-events: none;
+}
+
+.spotlight:hover::before {
+  opacity: 1;
 }
 
 .skip-link {
@@ -99,7 +153,7 @@ main[id] {
   background: var(--color-surface);
   padding: 10px 14px;
   color: var(--foreground);
-  transition: transform 160ms ease-out;
+  transition: transform var(--motion-fast) var(--motion-ease-crisp);
 }
 
 .skip-link:focus {
@@ -111,14 +165,84 @@ html:has(dialog[data-stack-dialog][open]) {
   scrollbar-gutter: stable;
 }
 
+/*
+ * Drawer do estudo de caso. Entrada: base + outCrisp. Saída: instant + exitFast.
+ * @starting-style + allow-discrete animam também o fechamento do <dialog> nativo;
+ * navegadores sem suporte simplesmente abrem/fecham sem transição.
+ */
+dialog[data-stack-dialog] {
+  opacity: 0;
+  transform: translateX(24px);
+  transition:
+    opacity var(--motion-instant) var(--motion-ease-exit),
+    transform var(--motion-instant) var(--motion-ease-exit),
+    overlay var(--motion-instant) allow-discrete,
+    display var(--motion-instant) allow-discrete;
+}
+
+dialog[data-stack-dialog][open] {
+  opacity: 1;
+  transform: none;
+  transition-duration: var(--motion-base);
+  transition-timing-function: var(--motion-ease-crisp);
+}
+
+@starting-style {
+  dialog[data-stack-dialog][open] {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+dialog[data-stack-dialog]::backdrop {
+  background: rgb(0 0 0 / 0);
+  transition:
+    background-color var(--motion-instant) var(--motion-ease-exit),
+    overlay var(--motion-instant) allow-discrete,
+    display var(--motion-instant) allow-discrete;
+}
+
+dialog[data-stack-dialog][open]::backdrop {
+  background: rgb(0 0 0 / 0.6);
+  transition-duration: var(--motion-base);
+}
+
+@starting-style {
+  dialog[data-stack-dialog][open]::backdrop {
+    background: rgb(0 0 0 / 0);
+  }
+}
+
+/* Troca de estado (filtros, accordion, menu): fade + 4px, sem layout. */
+@keyframes swap-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.animate-swap-in {
+  animation: swap-in var(--motion-base) var(--motion-ease-crisp) both;
+}
+
+/* Reveal de seção (SectionReveal): só depois da hidratação e só abaixo da dobra. */
+[data-reveal] {
+  transition:
+    opacity var(--motion-reveal) var(--motion-ease-crisp),
+    transform var(--motion-reveal) var(--motion-ease-crisp);
+}
+
+[data-reveal="pending"] {
+  opacity: 0;
+  transform: translateY(var(--motion-reveal-y));
+}
+
 @keyframes pulse-dot {
   0%,
   100% {
-    opacity: 1;
-    box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-accent) 55%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-accent) 45%, transparent);
   }
   50% {
-    opacity: 0.8;
     box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-accent) 0%, transparent);
   }
 }
@@ -127,58 +251,34 @@ html:has(dialog[data-stack-dialog][open]) {
   animation: pulse-dot 2.4s ease-in-out infinite;
 }
 
-@keyframes toast-in {
+/*
+ * Entrada do Hero. Elementos de LCP (título, subtítulo, CTAs) usam só `rise`:
+ * ficam visíveis desde o primeiro paint. O fade fica para o que não é crítico.
+ */
+@keyframes rise {
   from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+    transform: translateY(var(--motion-reveal-y));
   }
 }
 
-.animate-toast {
-  animation: toast-in 180ms ease-out;
-}
-
-/* Entrada escalonada do Hero: só transform/opacity, com atraso máximo de 150ms. */
-@keyframes fade-in-up {
+@keyframes fade-rise {
   from {
     opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+    transform: translateY(var(--motion-reveal-y));
   }
 }
 
 .hero-enter-1,
-.hero-enter-2,
-.hero-enter-3 {
-  animation: fade-in-up 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.hero-enter-1 {
-  animation-delay: 0ms;
+.hero-enter-2 {
+  animation: rise var(--motion-reveal) var(--motion-ease-crisp) both;
 }
 
 .hero-enter-2 {
-  animation-delay: 75ms;
+  animation-delay: 60ms;
 }
 
-.hero-enter-3 {
-  animation-delay: 150ms;
-}
-
-/* Pills de stack: feedback tátil leve no hover. */
-.pill-hover {
-  transition: transform 200ms ease-out, border-color 200ms ease-out;
-}
-
-.pill-hover:hover {
-  transform: scale(1.03);
+.hero-enter-fade {
+  animation: fade-rise var(--motion-reveal) var(--motion-ease-crisp) 120ms both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -186,15 +286,14 @@ html:has(dialog[data-stack-dialog][open]) {
     scroll-behavior: auto;
   }
   .animate-pulse-dot,
-  .animate-toast,
+  .animate-swap-in,
   .hero-enter-1,
   .hero-enter-2,
-  .hero-enter-3 {
+  .hero-enter-fade {
     animation: none;
-    opacity: 1;
-    transform: none;
   }
-  .pill-hover:hover {
+  [data-reveal="pending"] {
+    opacity: 1;
     transform: none;
   }
   *,

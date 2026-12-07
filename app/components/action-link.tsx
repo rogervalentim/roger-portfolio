@@ -19,13 +19,15 @@ export function ArrowIcon({ className = "" }: { className?: string }) {
 }
 
 const base =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium leading-none transition-colors duration-200";
+  "inline-flex min-h-11 items-center justify-center gap-2 px-4 text-sm font-medium leading-none transition-[color,background-color,border-color,transform] duration-120 active:scale-[0.98]";
 
 const variants = {
-  primary: "bg-fg text-ink hover:bg-white",
+  primary: "rounded-lg bg-fg text-ink hover:bg-white",
   secondary:
-    "border border-line bg-surface text-fg hover:border-line-strong hover:bg-[#16161a]",
+    "rounded-lg border border-line-strong text-fg hover:border-line-active hover:bg-surface-2",
   ghost: "px-0 text-muted hover:text-fg",
+  // Segmento de uma barra de ações: o contorno é da barra, não do botão.
+  segment: "text-fg hover:bg-surface-2",
 } as const;
 
 export function ActionLink({

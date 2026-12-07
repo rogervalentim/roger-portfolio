@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { mono, sans } from "./lib/fonts";
+import { MotionProvider } from "./components/motion-provider";
 import { isPreview, seoDescription, seoTitle, siteUrl } from "./lib/seo";
 
 const ogImage = new URL("opengraph-image", siteUrl).href;
@@ -47,7 +48,7 @@ export default function RootLayout({
         <a className="skip-link" href="#conteudo">
           Pular para o conteúdo
         </a>
-        {children}
+        <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
   );

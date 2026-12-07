@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { certificates, type CertificateCategory } from "../data/certificates";
-import { Meta, SectionHeading, TechBadge } from "../components/badge";
-import { Reveal } from "../components/reveal";
+import { ArrowIcon } from "../components/action-link";
+import { SectionHeading, SectionShell } from "../components/badge";
+import { FilterTabs } from "../components/filter-tabs";
 import type { Locale } from "../i18n";
 import { getTranslations } from "../i18n";
 
@@ -35,20 +36,21 @@ function categoryLabel(category: "all" | CertificateCategory, locale: Locale) {
   return labels[locale][category];
 }
 
-function formatIssueDate(issueDate: string | null, locale: Locale) {
-  if (!issueDate) return locale === "pt" ? "Data não informada" : "Date unavailable";
-  if (/^\d{4}$/.test(issueDate)) return issueDate;
+/** "2026-11" → { year: "2026", month: "NOV" }; "2024" → { year: "2024" }. */
+function splitIssueDate(issueDate: string, locale: Locale) {
   const [year, month] = issueDate.split("-");
-  const date = new Date(Number(year), Number(month) - 1, 1);
-  return new Intl.DateTimeFormat(locale === "pt" ? "pt-BR" : "en-US", {
-    month: "long",
-    year: "numeric",
-  }).format(date);
+  if (!month) return { year };
+  const label = new Intl.DateTimeFormat(locale === "pt" ? "pt-BR" : "en-US", { month: "short" })
+    .format(new Date(Number(year), Number(month) - 1, 1))
+    .replace(".", "")
+    .toUpperCase();
+  return { year, month: label };
 }
 
 export function Certificates({ locale = "pt" }: { locale?: Locale }) {
   const t = getTranslations(locale);
   const [category, setCategory] = useState<"all" | CertificateCategory>("all");
+  const [open, setOpen] = useState<string | null>(null);
 
   const filteredCertificates = useMemo(() => {
     const filtered =
@@ -64,40 +66,41 @@ export function Certificates({ locale = "pt" }: { locale?: Locale }) {
   }, [category]);
 
   return (
-    <section
-      id="certificates"
-      aria-labelledby="certificates-title"
-      className="border-b border-line py-16 md:py-24"
-    >
-      <div className="container">
-        <SectionHeading id="certificates-title" index="04">
-          {t.certificatesTitle}
-        </SectionHeading>
+    <SectionShell id="certificates" index="04" label={t.certificatesTitle} titleId="certificates-title">
+      <SectionHeading id="certificates-title" index="04">
+        {t.certificatesTitle}
+      </SectionHeading>
+      <p className="mt-4 max-w-[62ch] text-[15px] leading-relaxed text-muted">
+        {t.certificatesDescription}
+      </p>
 
-        <p className="mt-6 max-w-[62ch] text-[15px] leading-relaxed text-muted">
-          {t.certificatesDescription}
-        </p>
+      <FilterTabs
+        label={t.certificatesFilterLabel}
+        items={categories.map((item) => ({ value: item, label: categoryLabel(item, locale) }))}
+        value={category}
+        onChange={setCategory}
+        className="mt-8 w-fit"
+      />
 
-        <div className="mt-6 flex flex-wrap gap-1.5" role="group" aria-label={t.certificatesFilterLabel}>
-          {categories.map((item) => (
-            <button
-              key={item}
-              type="button"
-              aria-pressed={category === item}
-              onClick={() => setCategory(item)}
-              className={`min-h-9 cursor-pointer rounded border px-2.5 font-mono text-[11px] uppercase tracking-wider transition-colors ${
-                category === item
-                  ? "border-line-strong bg-[#18181b] text-fg"
-                  : "border-line text-muted hover:border-line-strong hover:text-fg"
-              }`}
-            >
-              {categoryLabel(item, locale)}
-            </button>
-          ))}
-        </div>
-
-        <ul className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-3 lg:gap-6">
-          {filteredCertificates.map((certificate, index) => {
+      <table className="mt-8 w-full table-fixed border-collapse text-left">
+        <thead>
+          <tr className="border-y border-line">
+            <th scope="col" className="meta h-10 w-16 pl-0 font-normal text-faint md:w-24 md:pl-3">
+              {t.certYear}
+            </th>
+            <th scope="col" className="meta h-10 font-normal text-faint">
+              {t.certName}
+            </th>
+            <th scope="col" className="meta hidden h-10 w-[200px] font-normal text-faint md:table-cell">
+              {t.certIssuer}
+            </th>
+            <th scope="col" className="meta h-10 w-11 pr-0 text-right font-normal text-faint md:w-[160px] md:pr-3">
+              <span className="sr-only md:not-sr-only">{t.certCredential}</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody key={category} className="animate-swap-in">
+          {filteredCertificates.map((certificate) => {
             const credentialHref =
               certificate.credentialUrl ??
               (certificate.attachment
@@ -105,56 +108,96 @@ export function Certificates({ locale = "pt" }: { locale?: Locale }) {
                   ? certificate.attachment
                   : `/${certificate.attachment}`
                 : undefined);
+            const date = certificate.issueDate ? splitIssueDate(certificate.issueDate, locale) : null;
+            const isOpen = open === certificate.id;
+            const detailsId = `${certificate.id}-details`;
+            const credentialLabel = certificate.credentialUrl ? t.viewCredential : t.viewAttachment;
 
             return (
-              <Reveal
-                as="li"
-                key={certificate.id}
-                delay={Math.min(index * 75, 300)}
-                className="group flex h-full flex-col rounded-lg border border-line bg-surface p-5 transition-all duration-300 ease-out hover:-translate-y-1 hover:border-line-strong hover:shadow-lg hover:shadow-black/40"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <Meta className="text-muted">{categoryLabel(certificate.category, locale)}</Meta>
-                  <Meta className="shrink-0 text-right">{formatIssueDate(certificate.issueDate, locale)}</Meta>
-                </div>
-
-                <h3 className="display mt-4 text-base font-semibold leading-snug text-fg">
-                  {certificate.title[locale]}
-                </h3>
-
-                <p className="mt-2 text-xs text-muted">{certificate.issuer}</p>
-
-                {certificate.description ? (
-                  <p className="mt-3 text-sm leading-relaxed text-muted-2">
-                    {certificate.description[locale]}
-                  </p>
-                ) : null}
-
-                <ul className="mt-4 flex flex-wrap gap-1.5">
-                  {certificate.skills.map((skill) => (
-                    <li key={skill}>
-                      <TechBadge>{skill}</TechBadge>
-                  </li>
-                  ))}
-                </ul>
-
-                {credentialHref ? (
-                  <a
-                    href={credentialHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-auto inline-flex min-h-11 items-end pt-5 text-sm font-medium text-fg underline decoration-line-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
-                  >
-                    {certificate.credentialUrl
-                      ? t.viewCredential
-                      : t.viewAttachment}
-                  </a>
-                ) : null}
-              </Reveal>
+              <Fragment key={certificate.id}>
+                <tr
+                  className={`align-top transition-colors ${
+                    isOpen ? "bg-surface" : "border-b border-line hover:bg-surface"
+                  }`}
+                >
+                  <td className="py-3 pl-0 md:pl-3">
+                    {date ? (
+                      <time dateTime={certificate.issueDate ?? undefined} className="flex min-h-11 items-center gap-1.5 font-mono tabular-nums md:min-h-8">
+                        <span className="text-xs text-fg md:text-[13px]">{date.year}</span>
+                        {date.month ? <span className="hidden text-[11px] text-faint sm:inline">{date.month}</span> : null}
+                      </time>
+                    ) : (
+                      <span className="flex min-h-11 items-center font-mono text-xs text-faint md:min-h-8">
+                        —<span className="sr-only">{t.dateUnavailable}</span>
+                      </span>
+                    )}
+                  </td>
+                  <td className="py-3 pr-3">
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-controls={detailsId}
+                      onClick={() => setOpen(isOpen ? null : certificate.id)}
+                      className="group flex min-h-11 w-full cursor-pointer items-start gap-2.5 py-1 text-left md:min-h-8 md:items-center"
+                    >
+                      <svg
+                        aria-hidden="true"
+                        focusable="false"
+                        width="12"
+                        height="12"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        className={`mt-1 shrink-0 text-faint transition-[transform,color] duration-280 group-hover:text-fg md:mt-0 ${
+                          isOpen ? "rotate-90 text-fg" : ""
+                        }`}
+                      >
+                        <path d="m9 6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                      <span className="flex flex-col gap-1">
+                        <span className="text-sm font-medium leading-snug text-fg">{certificate.title[locale]}</span>
+                        <span className="text-[13px] text-muted md:hidden">{certificate.issuer}</span>
+                      </span>
+                    </button>
+                  </td>
+                  <td className="hidden py-3 md:table-cell">
+                    <span className="flex min-h-8 items-center text-sm text-muted">{certificate.issuer}</span>
+                  </td>
+                  <td className="py-3 pr-0 text-right md:pr-3">
+                    {credentialHref ? (
+                      <a
+                        href={credentialHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${credentialLabel}: ${certificate.title[locale]}`}
+                        className="ml-auto inline-flex min-h-11 min-w-11 items-center justify-end gap-1.5 text-[13px] text-fg transition-colors hover:text-accent md:min-h-8"
+                      >
+                        <span className="hidden md:inline">{credentialLabel}</span>
+                        <ArrowIcon />
+                      </a>
+                    ) : null}
+                  </td>
+                </tr>
+                <tr id={detailsId} hidden={!isOpen} className="animate-swap-in border-b border-line bg-surface">
+                  <td className="hidden md:table-cell" />
+                  <td colSpan={3} className="pb-5 pr-0 pl-[22px] md:pr-[172px]">
+                    {certificate.description ? (
+                      <p className="text-sm leading-relaxed text-muted">{certificate.description[locale]}</p>
+                    ) : null}
+                    <p className="mt-3 font-mono text-[11px] leading-relaxed text-muted-2">
+                      <span className="uppercase text-faint">{categoryLabel(certificate.category, locale)}</span>
+                      {certificate.skills.map((skill) => (
+                        <span key={skill}> · {skill}</span>
+                      ))}
+                    </p>
+                  </td>
+                </tr>
+              </Fragment>
             );
           })}
-        </ul>
-      </div>
-    </section>
+        </tbody>
+      </table>
+    </SectionShell>
   );
 }
