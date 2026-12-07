@@ -4,11 +4,6 @@ Portfólio profissional voltado a oportunidades em Desenvolvimento Front-End e E
 
 Construído com Next.js App Router, React 19, TypeScript e Tailwind CSS 4, com Server Components, SEO técnico centralizado e acessibilidade por padrão.
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.0.10-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-19.2.0-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38B2AC?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![Live Demo](https://img.shields.io/badge/Live_Demo-Visitar-10B981?style=for-the-badge)](https://roger-portfolio-gamma.vercel.app/)
 
 [![Prévia do portfólio](./image.png)](https://roger-portfolio-gamma.vercel.app/)
 
